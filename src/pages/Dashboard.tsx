@@ -33,6 +33,7 @@ import {
   AreaChart,
   Area,
 } from 'recharts';
+import ParentDashboard from '@/pages/parent/ParentDashboard';
 
 // Role specific dashboards
 const AdminDashboard = () => (
@@ -303,6 +304,129 @@ const StudentDashboard = () => (
   </div>
 );
 
+const AccountantDashboard = () => (
+  <div className="space-y-6">
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <StatCard title="Total Revenue" value="$42,500" icon={DollarSign} trend={{ value: 12, label: 'vs last month', isPositive: true }} />
+      <StatCard title="Pending Fees" value="$15,200" icon={Activity} trend={{ value: 5, label: 'vs last month', isPositive: false }} />
+      <StatCard title="Collected Today" value="$3,100" icon={CheckSquare} />
+      <StatCard title="Outstanding Students" value="45" icon={Users} />
+    </div>
+
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+      <Card className="col-span-1 border-border shadow-sm">
+        <CardHeader>
+          <CardTitle>Fee Collection Trends</CardTitle>
+          <CardDescription>Monthly revenue overview</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="h-[300px] w-full min-w-0 overflow-hidden">
+            <ResponsiveContainer width="100%" height="100%">
+              <AreaChart data={MOCK_REVENUE_STATS}>
+                <defs>
+                  <linearGradient id="colorRevenueAcc" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="hsl(var(--primary))" stopOpacity={0.3} />
+                    <stop offset="95%" stopColor="hsl(var(--primary))" stopOpacity={0} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--border))" />
+                <XAxis dataKey="month" tickLine={false} axisLine={false} tick={{ fontSize: 12, fill: 'hsl(var(--muted-foreground))' }} />
+                <YAxis tickLine={false} axisLine={false} tick={{ fontSize: 12, fill: 'hsl(var(--muted-foreground))' }} tickFormatter={(value) => `$${value/1000}k`} />
+                <Tooltip 
+                  contentStyle={{ backgroundColor: 'hsl(var(--card))', borderColor: 'hsl(var(--border))' }}
+                  formatter={(value: number) => [`$${value.toLocaleString()}`, 'Revenue']}
+                />
+                <Area type="monotone" dataKey="revenue" stroke="hsl(var(--primary))" fillOpacity={1} fill="url(#colorRevenueAcc)" />
+              </AreaChart>
+            </ResponsiveContainer>
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card className="col-span-1 border-border shadow-sm h-full flex flex-col">
+        <CardHeader>
+          <CardTitle>Recent Transactions</CardTitle>
+          <CardDescription>Latest fee payments</CardDescription>
+        </CardHeader>
+        <CardContent className="flex-1">
+          <div className="space-y-4">
+            {[1, 2, 3, 4].map((_, i) => (
+              <div key={i} className="flex items-center justify-between p-3 border border-border rounded-sm">
+                <div>
+                  <h4 className="text-sm font-semibold">Alex Johnson</h4>
+                  <p className="text-xs text-muted-foreground">Grade 10 - Term 1 Fee</p>
+                </div>
+                <div className="text-right">
+                  <div className="text-sm font-bold text-success">+$5,000</div>
+                  <div className="text-xs text-muted-foreground">Today, 10:45 AM</div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  </div>
+);
+
+const LibrarianDashboard = () => (
+  <div className="space-y-6">
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <StatCard title="Total Books" value="12,500" icon={BookOpen} trend={{ value: 150, label: 'new this month', isPositive: true }} />
+      <StatCard title="Borrowed Books" value="845" icon={Activity} />
+      <StatCard title="Overdue Returns" value="32" icon={Calendar} trend={{ value: 5, label: 'vs last week', isPositive: false }} />
+      <StatCard title="Active Members" value="450" icon={Users} />
+    </div>
+
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+      <Card className="border-border shadow-sm h-full flex flex-col">
+        <CardHeader>
+          <CardTitle>Recent Borrowings</CardTitle>
+          <CardDescription>Latest books issued</CardDescription>
+        </CardHeader>
+        <CardContent className="flex-1">
+          <div className="space-y-4">
+            {[1, 2, 3].map((_, i) => (
+              <div key={i} className="flex items-center justify-between p-3 border border-border rounded-sm">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-sm bg-muted flex items-center justify-center">
+                    <BookOpen className="h-5 w-5 text-muted-foreground" />
+                  </div>
+                  <div>
+                    <h4 className="text-sm font-semibold">The Great Gatsby</h4>
+                    <p className="text-xs text-muted-foreground">Issued to: Sarah Smith (Grade 11)</p>
+                  </div>
+                </div>
+                <div className="text-xs text-muted-foreground">Today</div>
+              </div>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card className="border-border shadow-sm h-full flex flex-col">
+        <CardHeader>
+          <CardTitle>Due for Return</CardTitle>
+          <CardDescription>Books needing return today</CardDescription>
+        </CardHeader>
+        <CardContent className="flex-1">
+          <div className="space-y-4">
+            {[1, 2].map((_, i) => (
+              <div key={i} className="flex items-center justify-between p-3 border border-border rounded-sm border-l-4 border-l-destructive">
+                <div>
+                  <h4 className="text-sm font-semibold">Introduction to Physics</h4>
+                  <p className="text-xs text-muted-foreground">Borrowed by: Mike Johnson</p>
+                </div>
+                <Button size="sm" variant="outline" className="rounded-sm h-8" type="button" onClick={() => console.log('mark return')}>Mark Returned</Button>
+              </div>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  </div>
+);
+
 // Fallback Generic Dashboard
 const GenericDashboard = ({ role }: { role: string }) => (
   <div className="space-y-6">
@@ -324,6 +448,10 @@ export default function Dashboard() {
   const { user } = useAuth();
   const role = user?.currentRole || 'User';
 
+  if (role === 'Parent') {
+    return <ParentDashboard />;
+  }
+
   const renderDashboard = () => {
     switch (role) {
       case 'Super Admin':
@@ -334,12 +462,10 @@ export default function Dashboard() {
         return <TeacherDashboard />;
       case 'Student':
         return <StudentDashboard />;
-      case 'Parent':
-        return <GenericDashboard role="Parent" />;
       case 'Accountant':
-        return <GenericDashboard role="Accountant" />;
+        return <AccountantDashboard />;
       case 'Librarian':
-        return <GenericDashboard role="Librarian" />;
+        return <LibrarianDashboard />;
       default:
         return <GenericDashboard role={role} />;
     }
