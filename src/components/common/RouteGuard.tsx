@@ -1,51 +1,43 @@
-import { useEffect } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
-import { useAuth } from '@/contexts/AuthContext';
-import { routes } from '@/routes';
+import React, { useEffect, useState } from 'react';
+import { Navigate, useLocation } from 'react-router-dom';
+import { useAuth, UserRole } from '@/contexts/AuthContext';
 
 interface RouteGuardProps {
   children: React.ReactNode;
+  allowedRoles?: UserRole[];
 }
 
-// System-level public routes (no need to register in routes.tsx)
-const SYSTEM_PUBLIC_ROUTES = ['/login', '/403', '/404'];
-
-// Derived from routes.tsx: all routes marked with public: true
-const routePublicPaths = routes.filter(r => r.public).map(r => r.path);
-
-const PUBLIC_ROUTES = [...SYSTEM_PUBLIC_ROUTES, ...routePublicPaths];
-
-function matchPublicRoute(path: string, patterns: string[]) {
-  return patterns.some(pattern => {
-    if (pattern.includes('*')) {
-      const regex = new RegExp('^' + pattern.replace('*', '.*') + '$');
-      return regex.test(path);
-    }
-    return path === pattern;
-  });
-}
-
-export function RouteGuard({ children }: RouteGuardProps) {
-  const { user, loading } = useAuth();
-  const navigate = useNavigate();
+export function RouteGuard({ children, allowedRoles }: RouteGuardProps) {
+  const { isAuthenticated, user } = useAuth();
   const location = useLocation();
+  const [isReady, setIsReady] = useState(false);
 
   useEffect(() => {
-    if (loading) return;
+    // Small delay to allow context to initialize from localStorage
+    const timer = setTimeout(() => setIsReady(true), 100);
+    return () => clearTimeout(timer);
+  }, []);
 
-    const isPublic = matchPublicRoute(location.pathname, PUBLIC_ROUTES);
-
-    if (!user && !isPublic) {
-      navigate('/login', { state: { from: location.pathname }, replace: true });
-    }
-  }, [user, loading, location.pathname, navigate]);
-
-  if (loading) {
+  if (!isReady) {
     return (
-      <div className="flex items-center justify-center min-h-screen">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <div className="w-16 h-16 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
       </div>
     );
+  }
+
+  if (!isAuthenticated || !user) {
+    // Redirect to login but save the attempted url
+    return <Navigate to="/login" state={{ from: location }} replace />;
+  }
+
+  if (!user.currentRole && location.pathname !== '/select-role') {
+    return <Navigate to="/select-role" replace />;
+  }
+
+  if (allowedRoles && user.currentRole && !allowedRoles.includes(user.currentRole) && !user.roles.includes('Super Admin')) {
+    // Role not authorized, redirect to dashboard
+    return <Navigate to="/dashboard" replace />;
   }
 
   return <>{children}</>;
